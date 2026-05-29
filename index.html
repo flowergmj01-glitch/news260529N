@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026.5新聞時事</title>
+    <style>
+        :root {
+            /* 馬卡龍色系 */
+            --macaron-mint: #A8E6CF;
+            --macaron-mint-light: #e6f9f0;
+            --macaron-peach: #FFD3B6;
+            --macaron-peach-light: #fff2e8;
+            --macaron-blue: #D4F0F0;
+            --macaron-blue-light: #f0fafa;
+            --macaron-lavender: #E1BEE7;
+            --macaron-lavender-light: #f6eaf9;
+            --macaron-lemon: #FFF3B0;
+            --macaron-lemon-light: #fffcf0;
+            
+            --text-dark: #4a4a4a;
+            --text-gray: #7a7a7a;
+            --bg-page: #fdfcfb;
+        }
+
+        body, html {
+            margin: 0; padding: 0; 
+            width: 100%; height: 100%;
+            font-family: 'Quicksand', 'Nunito', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            color: var(--text-dark);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景漂浮 EMOJI */
+        .emoji-bg {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.15;
+            user-select: none;
+            z-index: 0;
+            animation: floatUp 20s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .app-container {
+            display: flex; flex-direction: column; 
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 標題列 */
+        .header {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            color: #7a7a7a;
+            padding: 16px 20px; 
+            text-align: center;
+            font-size: 1.5rem; 
+            font-weight: bold; 
+            letter-spacing: 3px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .content-area {
+            flex-grow: 1; display: flex; 
+            justify-content: center; align-items: center;
+            padding: 20px;
+        }
+
+        /* 頁面卡片 */
+        .page {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            width: 1000px; max-width: 100%; height: 720px;
+            border-radius: 40px; 
+            box-shadow: 0 15px 35px rgba(168, 168, 168, 0.15), 0 5px 15px rgba(0,0,0,0.05);
+            display: none; flex-direction: column; 
+            padding: 40px 50px;
+            box-sizing: border-box; 
+            overflow-y: auto;
+            animation: slideFadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .page.active { display: flex; }
+
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 封面設計 */
+        .cover-page {
+            justify-content: center; align-items: center; text-align: center;
+            background: linear-gradient(135deg, var(--macaron-peach) 0%, var(--macaron-mint) 100%);
+            color: #555;
+        }
+        .cover-title {
+            font-size: 4.5rem; margin-bottom: 25px; color: white;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .cover-subtitle {
+            font-size: 1.3rem; line-height: 2.2;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 30px 50px; border-radius: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        /* 內容排版 */
+        .title-wrapper {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #eaeaea;
+        }
+        .page-title { margin: 0; font-size: 1.6rem; font-weight: bold; color: #555; }
+        .page-badge { padding: 8px 18px; border-radius: 25px; font-size: 0.95rem; font-weight: bold; letter-spacing: 1px; }
+
+        .summary-paragraph {
+            background: #fafafa; padding: 25px 35px; border-radius: 25px;
+            font-size: 1.35rem; line-height: 2.2; color: #4a4a4a; margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02); text-align: justify;
+        }
+        
+        ruby { ruby-align: center; }
+        rt { font-size: 0.75rem; color: #888; font-weight: normal; }
+
+        /* 點擊顯示中文的遮罩效果 */
+        .translation-mask {
+            cursor: pointer;
+            background: rgba(0,0,0,0.04);
+            border: 2px dashed #dcdcdc;
+            border-radius: 15px;
+            text-align: center;
+            padding: 12px;
+            margin-top: 10px;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        .translation-mask:hover { background: rgba(0,0,0,0.08); }
+        .translation-mask .mask-msg { font-size: 1rem; color: #888; font-weight: bold;}
+        .translation-mask .mask-content { display: none; text-align: left; font-size: 1.05rem; color: #666; line-height: 1.6;}
+        
+        .translation-mask.revealed { background: transparent; border-color: transparent; padding: 0; cursor: text; user-select: auto;}
+        .translation-mask.revealed .mask-msg { display: none; }
+        .translation-mask.revealed .mask-content { display: block; }
+
+        .vocab-list { display: flex; flex-direction: column; gap: 15px; flex-grow: 1; }
+        .vocab-item {
+            display: flex; align-items: stretch; background: white; border-radius: 20px;
+            padding: 15px 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 2px solid transparent;
+        }
+        .vocab-word-box { flex: 0 0 180px; display: flex; flex-direction: column; justify-content: center; border-right: 2px dashed #eaeaea; padding-right: 20px; margin-right: 20px; }
+        .vocab-word { font-size: 1.6rem; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .vocab-sentence-box { flex: 1; display: flex; flex-direction: column; justify-content: center;}
+        .vocab-sentence { font-size: 1.25rem; color: #4a4a4a; line-height: 1.8; margin-bottom: 5px;}
+
+        .one-line-summary { margin-top: auto; padding: 20px 30px; border-radius: 20px; text-align: center; font-weight: bold; }
+        .one-line-title { font-size: 1rem; margin-bottom: 10px; opacity: 0.8; }
+        .one-line-text { font-size: 1.4rem; line-height: 1.8; color: #333;}
+
+        /* 測驗區塊 */
+        .quiz-container { display: flex; flex-direction: column; gap: 15px; flex-grow: 1; }
+        .question-box { background: #fafafa; padding: 15px 25px; border-radius: 15px; border-left: 5px solid #dcdcdc; }
+        .question-title { font-size: 1.15rem; font-weight: bold; color: #444; margin-bottom: 10px; }
+        .options-group { display: flex; gap: 20px; }
+        .option-label { 
+            cursor: pointer; padding: 8px 15px; background: white; border: 1px solid #ddd; 
+            border-radius: 10px; font-size: 1.05rem; transition: 0.2s; 
+        }
+        .option-label:hover { background: #f0f0f0; }
+        input[type="radio"] { display: none; }
+        input[type="radio"]:checked + .option-label { background: #555; color: white; border-color: #555; }
+        
+        .quiz-check-btn { 
+            margin-top: 15px; align-self: center; background: #fff; border: 2px solid #555; 
+            color: #555; padding: 10px 30px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        .quiz-check-btn:hover { background: #555; color: white; }
+        .quiz-feedback { text-align: center; font-size: 1.2rem; font-weight: bold; margin-top: 10px; min-height: 30px; }
+        
+        .correct-ans { background: #A8E6CF !important; color: #1b4332 !important; border-color: #A8E6CF !important; }
+        .wrong-ans { background: #FFD3B6 !important; color: #7f2b1d !important; border-color: #FFD3B6 !important; }
+
+        /* 顏色主題 */
+        .theme-mint .page-badge { background: var(--macaron-mint); color: #2d6a4f; }
+        .theme-mint .vocab-item { border-color: var(--macaron-mint-light); background: var(--macaron-mint-light); }
+        .theme-mint .one-line-summary { background: var(--macaron-mint); color: #1b4332; }
+        .theme-mint .question-box { border-left-color: var(--macaron-mint); }
+
+        .theme-peach .page-badge { background: var(--macaron-peach); color: #a13d2d; }
+        .theme-peach .vocab-item { border-color: var(--macaron-peach-light); background: var(--macaron-peach-light); }
+        .theme-peach .one-line-summary { background: var(--macaron-peach); color: #7f2b1d; }
+        .theme-peach .question-box { border-left-color: var(--macaron-peach); }
+
+        .theme-blue .page-badge { background: var(--macaron-blue); color: #2b6c7a; }
+        .theme-blue .vocab-item { border-color: var(--macaron-blue-light); background: var(--macaron-blue-light); }
+        .theme-blue .one-line-summary { background: var(--macaron-blue); color: #1d4e59; }
+        .theme-blue .question-box { border-left-color: var(--macaron-blue); }
+
+        .theme-lavender .page-badge { background: var(--macaron-lavender); color: #6a2c70; }
+        .theme-lavender .vocab-item { border-color: var(--macaron-lavender-light); background: var(--macaron-lavender-light); }
+        .theme-lavender .one-line-summary { background: var(--macaron-lavender); color: #4a154b; }
+        .theme-lavender .question-box { border-left-color: var(--macaron-lavender); }
+
+        .theme-lemon .page-badge { background: var(--macaron-lemon); color: #856404; }
+        .theme-lemon .vocab-item { border-color: var(--macaron-lemon-light); background: var(--macaron-lemon-light); }
+        .theme-lemon .one-line-summary { background: var(--macaron-lemon); color: #664d03; }
+        .theme-lemon .question-box { border-left-color: var(--macaron-lemon); }
+
+        /* 底部控制 */
+        .controls {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 60px; background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px); border-top: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        .btn {
+            background: white; color: #555; border: none; padding: 12px 35px; 
+            font-size: 1.1rem; border-radius: 30px; cursor: pointer; transition: 0.3s;
+            font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .btn:disabled { background: #f0f0f0; color: #bcbcbc; cursor: not-allowed; box-shadow: none; }
+        
+        .page-indicator {
+            font-size: 1.1rem; color: #7a7a7a; font-weight: bold;
+            background: rgba(255, 255, 255, 0.8); padding: 8px 25px;
+            border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dcdcdc; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c0c0c0; }
+    </style>
+</head>
+<body>
+
+<!-- 背景漂浮 EMOJI -->
+<div id="emoji-container"></div>
+
+<div class="app-container">
+    <div class="header">🌸 2026.5新聞時事 (N4-N3 進階學習) 🌸</div>
+    
+    <div class="content-area">
+        <!-- 封面頁 (0) -->
+        <div class="page cover-page active" id="page-0">
+            <h1 class="cover-title">2026.5新聞時事</h1>
+            <div class="cover-subtitle">
+                <p>嚴選五則日本社會焦點，提供 N4-N3 程度的學習內容。</p>
+                <p>一則新聞三頁：包含「段落摘要」、「單字與片語」及「隨堂測驗」。</p>
+                <p>💡 所有的中文翻譯都隱藏了，<b>按一下</b>才會顯示喔！</p>
+            </div>
+        </div>
+
+        <!-- ==================== 新聞 1：長者智慧手機 (Mint 綠) ==================== -->
+        <!-- 頁面 1: 摘要與單字 -->
+        <div class="page theme-mint">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 1：長者智慧手機新功能 (1/3)</h2>
+                <span class="page-badge">科技生活</span>
+            </div>
+            
+            <div class="summary-paragraph">
+                ソフトバンクから、シニアの<ruby>方<rt>かた</rt></ruby>が<ruby>安心<rt>あんしん</rt></ruby>して<ruby>使<rt>つか</rt></ruby>える<ruby>新<rt>あたら</rt></ruby>しいスマートフォンが<ruby>登場<rt>とうじょう</rt></ruby>しました。<ruby>操作<rt>そうさ</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かりやすいUIと、<ruby>専用<rt>せんよう</rt></ruby>ボタンを<ruby>搭載<rt>とうさい</rt></ruby>しています。<ruby>大<rt>おお</rt></ruby>きく<ruby>鮮<rt>あざ</rt></ruby>やかな<ruby>画面<rt>がめん</rt></ruby>で、<ruby>文字<rt>もじ</rt></ruby>もはっきり<ruby>見<rt>み</rt></ruby>えます。<ruby>防水<rt>ぼうすい</rt></ruby>・<ruby>防塵<rt>ぼうじん</rt></ruby>・<ruby>耐衝撃<rt>たいしょうげき</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>しており、<ruby>離<rt>はな</rt></ruby>れて<ruby>暮<rt>く</rt></ruby>らす<ruby>家族<rt>かぞく</rt></ruby>が<ruby>遠隔<rt>えんかく</rt></ruby>でサポートできる<ruby>機能<rt>きのう</rt></ruby>が<ruby>特徴<rt>とくちょう</rt></ruby>です。これにより、<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>づくりにも<ruby>役立<rt>やくだ</rt></ruby>てることができます。
+                
+                <div class="translation-mask" onclick="this.classList.add('revealed')">
+                    <div class="mask-msg">👉 點擊顯示中文翻譯</div>
+                    <div class="mask-content">【中文翻譯】軟銀推出了一款讓年長者能安心使用的新型智慧手機。配備了操作易懂的介面和專屬按鈕。畫面大且色彩鮮豔，文字也能看得很清楚。支援防水、防塵、防摔，最大的特色是分開居住的家人可以遠端協助操作。這樣一來，也能有助於每天的健康管理。</div>
+                </div>
+            </div>
+
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>搭載<rt>とうさい</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">搭載、配備</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">この<ruby>車<rt>くるま</rt></ruby>には<ruby>最新<rt>さいしん</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>システムが<ruby>搭載<rt>とうさい</rt></ruby>されています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">這輛車配備了最新的安全系統。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>鮮<rt>あざ</rt></ruby>やか</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">鮮明、色彩鮮豔</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">スマホの<ruby>画面<rt>がめん</rt></ruby>がとても<ruby>鮮<rt>あざ</rt></ruby>やかです。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">智慧手機的螢幕色彩非常鮮豔。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>遠隔<rt>えんかく</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">遠端、遠距離</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">パソコンを<ruby>遠隔<rt>えんかく</rt></ruby>で<ruby>操作<rt>そうさ</rt></ruby>します。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">遠端操作電腦。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁面 2: 片語與總結 -->
+        <div class="page theme-mint">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 1：長者智慧手機新功能 (2/3)</h2>
+                <span class="page-badge">實用片語</span>
+            </div>
+            
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>役立<rt>やくだ</rt></ruby>てる</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">使...發揮作用、有助於</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">この<ruby>本<rt>ほん</rt></ruby>を<ruby>勉強<rt>べんきょう</rt></ruby>に<ruby>役立<rt>やくだ</rt></ruby>てたいです。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">我想把這本書運用在學習上。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>離<rt>はな</rt></ruby>れて<ruby>暮<rt>く</rt></ruby>らす</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">分開居住、住得遠</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>離<rt>はな</rt></ruby>れて<ruby>暮<rt>く</rt></ruby>らす<ruby>両親<rt>りょうしん</rt></ruby>に<ruby>電話<rt>でんわ</rt></ruby>をします。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">打電話給分開居住的父母。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word">くっきり<ruby>見<rt>み</rt></ruby>える</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">看得很清楚、輪廓分明</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>遠<rt>とお</rt></ruby>くの<ruby>山<rt>やま</rt></ruby>がくっきり<ruby>見<rt>み</rt></ruby>えます。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">遠處的山看得很清楚。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="one-line-summary">
+                <div class="one-line-title">✦ 新聞一句總結 ✦</div>
+                <div class="one-line-text"><ruby>家族<rt>かぞく</rt></ruby>が<ruby>遠隔<rt>えんかく</rt></ruby>でサポートできる、シニア<ruby>向<rt>む</rt></ruby>けの<ruby>使<rt>つか</rt></ruby>いやすいスマホが<ruby>新<rt>あたら</rt></ruby>しく<ruby>登場<rt>とうじょう</rt></ruby>しました。</div>
+                <div class="translation-mask" onclick="this.classList.add('revealed')" style="margin-top: 15px; background: rgba(255,255,255,0.3)">
+                    <div class="mask-msg">👉 點擊顯示總結翻譯</div>
+                    <div class="mask-content" style="text-align:center;">（一款家人可遠端協助、適合長者的易用智慧手機全新登場了。）</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁面 3: 隨堂測驗 -->
+        <div class="page theme-mint">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 1：長者智慧手機新功能 (3/3) - 隨堂測驗</h2>
+                <span class="page-badge">測驗</span>
+            </div>
+            <div class="quiz-container" id="quiz-1">
+                <div class="question-box">
+                    <div class="question-title">1. 「搭載」の読み方は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q1_1" value="A"><span class="option-label">A. とうさい</span></label>
+                        <label><input type="radio" name="q1_1" value="B"><span class="option-label">B. たいさい</span></label>
+                        <label><input type="radio" name="q1_1" value="C"><span class="option-label">C. とうざい</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">2. 「鮮やか」の意味は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q1_2" value="A"><span class="option-label">A. 明亮鮮明</span></label>
+                        <label><input type="radio" name="q1_2" value="B"><span class="option-label">B. 堅固安全</span></label>
+                        <label><input type="radio" name="q1_2" value="C"><span class="option-label">C. 溫暖舒適</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">3. このスマホは水や衝撃（　）強いです。</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q1_3" value="A"><span class="option-label">A. に</span></label>
+                        <label><input type="radio" name="q1_3" value="B"><span class="option-label">B. で</span></label>
+                        <label><input type="radio" name="q1_3" value="C"><span class="option-label">C. を</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">4. 並べ替え：機能が / サポート / 遠隔で / できる / ある</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q1_4" value="A"><span class="option-label">A. 遠隔でサポートできる機能がある</span></label>
+                        <label><input type="radio" name="q1_4" value="B"><span class="option-label">B. 機能がサポート遠隔でできるある</span></label>
+                    </div>
+                </div>
+                <button class="quiz-check-btn" onclick="checkQuiz(1, ['A', 'A', 'A', 'A'])">✅ 對答案</button>
+                <div class="quiz-feedback" id="feedback-1"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 新聞 2：異常高溫 (Peach 粉) ==================== -->
+        <div class="page theme-peach">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 2：提防異常的極端高溫 (1/3)</h2>
+                <span class="page-badge">社會天氣</span>
+            </div>
+            
+            <div class="summary-paragraph">
+                <ruby>関東<rt>かんとう</rt></ruby>や<ruby>東海<rt>とうかい</rt></ruby><ruby>地方<rt>ちほう</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に、<ruby>気温<rt>きおん</rt></ruby>が<ruby>急激<rt>きゅうげき</rt></ruby>に<ruby>上<rt>あ</rt></ruby>がり、<ruby>真夏日<rt>まなつび</rt></ruby>が<ruby>続出<rt>ぞくしゅつ</rt></ruby>する<ruby>予想<rt>よそう</rt></ruby>です。<ruby>一部<rt>いちぶ</rt></ruby>の<ruby>地域<rt>ちいき</rt></ruby>では、<ruby>暑<rt>あつ</rt></ruby>い<ruby>日<rt>ひ</rt></ruby>の<ruby>日数<rt>にっすう</rt></ruby>が<ruby>過去<rt>かこ</rt></ruby><ruby>最多<rt>さいた</rt></ruby>を<ruby>更新<rt>こうしん</rt></ruby>する<ruby>可能性<rt>かのうせい</rt></ruby>があります。この<ruby>季節外<rt>きせつはず</rt></ruby>れの<ruby>猛烈<rt>もうれつ</rt></ruby>な<ruby>暑<rt>あつ</rt></ruby>さはしばらく<ruby>続<rt>つづ</rt></ruby>くと<ruby>見<rt>み</rt></ruby>られています。こまめに<ruby>水分<rt>すいぶん</rt></ruby>を<ruby>補給<rt>ほきゅう</rt></ruby>するなど、<ruby>熱中症対策<rt>ねっちゅうしょうたいさく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。
+                
+                <div class="translation-mask" onclick="this.classList.add('revealed')">
+                    <div class="mask-msg">👉 點擊顯示中文翻譯</div>
+                    <div class="mask-content">【中文翻譯】以關東和東海地區為中心，氣溫急遽上升，預計各地將不斷出現盛夏高溫。在部分地區，炎熱天數甚至可能打破歷史最多紀錄。這股反常的猛烈酷暑預計還會持續一段時間。因此，必須採取勤補水分等防中暑對策。</div>
+                </div>
+            </div>
+
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>続出<rt>ぞくしゅつ</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">不斷出現、接連發生</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>暑<rt>あつ</rt></ruby>さで<ruby>気分<rt>きぶん</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなる<ruby>人<rt>ひと</rt></ruby>が<ruby>続出<rt>ぞくしゅつ</rt></ruby>しています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">因為炎熱而感到身體不適的人不斷出現。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>更新<rt>こうしん</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">更新、打破(紀錄)</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>彼<rt>かれ</rt></ruby>はマラソンで<ruby>記録<rt>きろく</rt></ruby>を<ruby>更新<rt>こうしん</rt></ruby>しました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">他在馬拉松比賽中打破了紀錄。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>補給<rt>ほきゅう</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">補給、補充</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>運動<rt>うんどう</rt></ruby>の<ruby>後<rt>あと</rt></ruby>は、<ruby>水分<rt>すいぶん</rt></ruby>を<ruby>補給<rt>ほきゅう</rt></ruby>してください。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">運動後，請好好補充水分。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-peach">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 2：提防異常的極端高溫 (2/3)</h2>
+                <span class="page-badge">實用片語</span>
+            </div>
+            
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>季節外<rt>きせつはず</rt></ruby>れ</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">反常、不合時令</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>今日<rt>きょう</rt></ruby>は<ruby>季節外<rt>きせつはず</rt></ruby>れの<ruby>雪<rt>ゆき</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>りました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">今天下了不合時令的雪（反常的雪）。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word">こまめに</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">勤快地、頻繁地</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>部屋<rt>へや</rt></ruby>の<ruby>空気<rt>くうき</rt></ruby>をこまめに<ruby>入<rt>い</rt></ruby>れ<ruby>替<rt>か</rt></ruby>えます。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">我會頻繁地更換房間裡的空氣（通風）。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word">～と<ruby>見<rt>み</rt></ruby>られている</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">被認為是～、預計將會～</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">この<ruby>雨<rt>あめ</rt></ruby>は<ruby>明日<rt>あした</rt></ruby>まで<ruby>続<rt>つづ</rt></ruby>くと<ruby>見<rt>み</rt></ruby>られています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">預計這場雨會持續到明天。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="one-line-summary">
+                <div class="one-line-title">✦ 新聞一句總結 ✦</div>
+                <div class="one-line-text"><ruby>季節外<rt>きせつはず</rt></ruby>れの<ruby>厳<rt>きび</rt></ruby>しい<ruby>暑<rt>あつ</rt></ruby>さが<ruby>続<rt>つづ</rt></ruby>くため、<ruby>熱中症<rt>ねっちゅうしょう</rt></ruby>への<ruby>対策<rt>たいさく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。</div>
+                <div class="translation-mask" onclick="this.classList.add('revealed')" style="margin-top: 15px; background: rgba(255,255,255,0.3)">
+                    <div class="mask-msg">👉 點擊顯示總結翻譯</div>
+                    <div class="mask-content" style="text-align:center;">（因為反常的嚴酷炎熱將持續，所以必須採取防中暑對策。）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-peach">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 2：提防異常的極端高溫 (3/3) - 隨堂測驗</h2>
+                <span class="page-badge">測驗</span>
+            </div>
+            <div class="quiz-container" id="quiz-2">
+                <div class="question-box">
+                    <div class="question-title">1. 「続出」の読み方は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q2_1" value="A"><span class="option-label">A. ぞくで</span></label>
+                        <label><input type="radio" name="q2_1" value="B"><span class="option-label">B. ぞくしゅつ</span></label>
+                        <label><input type="radio" name="q2_1" value="C"><span class="option-label">C. しょくしゅつ</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">2. 「補給」の意味は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q2_2" value="A"><span class="option-label">A. 修理</span></label>
+                        <label><input type="radio" name="q2_2" value="B"><span class="option-label">B. 休息</span></label>
+                        <label><input type="radio" name="q2_2" value="C"><span class="option-label">C. 補充</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">3. 暑い日の日数が過去最多（　）更新する。</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q2_3" value="A"><span class="option-label">A. を</span></label>
+                        <label><input type="radio" name="q2_3" value="B"><span class="option-label">B. が</span></label>
+                        <label><input type="radio" name="q2_3" value="C"><span class="option-label">C. に</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">4. 並べ替え：暑さは / 続く / しばらく / と / 見られている</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q2_4" value="A"><span class="option-label">A. この暑さはしばらく続くとは見られている</span></label>
+                        <label><input type="radio" name="q2_4" value="B"><span class="option-label">B. この暑さはしばらく続くと見られている</span></label>
+                    </div>
+                </div>
+                <button class="quiz-check-btn" onclick="checkQuiz(2, ['B', 'C', 'A', 'B'])">✅ 對答案</button>
+                <div class="quiz-feedback" id="feedback-2"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 新聞 3：人口下降問題 (Blue 藍) ==================== -->
+        <div class="page theme-blue">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 3：日本人口減少創新高 (1/3)</h2>
+                <span class="page-badge">社會人口</span>
+            </div>
+            
+            <div class="summary-paragraph">
+                <ruby>国勢調査<rt>こくせいちょうさ</rt></ruby>によると、<ruby>日本<rt>にほん</rt></ruby>の<ruby>人口<rt>じんこう</rt></ruby>は<ruby>前回<rt>ぜんかい</rt></ruby>から<ruby>大<rt>おお</rt></ruby>きく<ruby>減少<rt>げんしょう</rt></ruby>し、その<ruby>減少幅<rt>げんしょうはば</rt></ruby>は<ruby>過去<rt>かこ</rt></ruby><ruby>最大<rt>さいだい</rt></ruby>となりました。<ruby>人口<rt>じんこう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えたのは<ruby>東京都<rt>とうきょうと</rt></ruby>と<ruby>沖縄県<rt>おきなわけん</rt></ruby>だけで、<ruby>東京圏<rt>とうきょうけん</rt></ruby>に<ruby>人口<rt>じんこう</rt></ruby>が<ruby>集中<rt>しゅうちゅう</rt></ruby>する「<ruby>一極集中<rt>いっきょくしゅうちゅう</rt></ruby>」が<ruby>浮<rt>う</rt></ruby>き<ruby>彫<rt>ぼ</rt></ruby>りになりました。また、<ruby>一人暮<rt>ひとりぐ</rt></ruby>らしである<ruby>単身世帯<rt>たんしんせたい</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えていることも<ruby>明<rt>あき</rt></ruby>らかになり、<ruby>社会構造<rt>しゃかいこうぞう</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きな<ruby>変化<rt>へんか</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かります。
+                
+                <div class="translation-mask" onclick="this.classList.add('revealed')">
+                    <div class="mask-msg">👉 點擊顯示中文翻譯</div>
+                    <div class="mask-content">【中文翻譯】根據國勢調查，日本人口比上次調查大幅減少，且減少幅度創下歷史新高。人口增加的只有東京都和沖繩縣，人口往東京圈集中的「一極集中」現象浮出水面。此外，獨居的單身家庭增加的現象也變得明顯，可以看出社會結構的重大變化。</div>
+                </div>
+            </div>
+
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>減少<rt>げんしょう</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">減少</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">この<ruby>地域<rt>ちいき</rt></ruby>では、<ruby>子<rt>こ</rt></ruby>どもの<ruby>数<rt>かず</rt></ruby>が<ruby>減少<rt>げんしょう</rt></ruby>しています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">這個地區的兒童人數正在減少。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>占<rt>し</rt></ruby>める</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">佔據、佔有比例</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>利益<rt>りえき</rt></ruby>の<ruby>半分<rt>はんぶん</rt></ruby>を、この<ruby>商品<rt>しょうひん</rt></ruby>が<ruby>占<rt>し</rt></ruby>めています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">這項商品佔了利潤的一半。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>単身<rt>たんしん</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">單身、隻身一人</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>仕事<rt>しごと</rt></ruby>の<ruby>都合<rt>つごう</rt></ruby>で、<ruby>単身<rt>たんしん</rt></ruby>で<ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>します。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">因為工作的關係，我將隻身搬家。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-blue">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 3：日本人口減少創新高 (2/3)</h2>
+                <span class="page-badge">實用片語</span>
+            </div>
+            
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>過去最大<rt>かこさいだい</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">歷史最大、創下新高</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>今年<rt>ことし</rt></ruby>の<ruby>売<rt>う</rt></ruby>り<ruby>上<rt>あ</rt></ruby>げは、<ruby>過去最大<rt>かこさいだい</rt></ruby>となりました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">今年的營業額創下了歷史新高。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>一極集中<rt>いっきょくしゅうちゅう</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">一極集中(過度集中於一處)</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>東京<rt>とうきょう</rt></ruby>への<ruby>一極集中<rt>いっきょくしゅうちゅう</rt></ruby>が<ruby>問題<rt>もんだい</rt></ruby>です。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">過度集中於東京的現象成為了問題。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>浮<rt>う</rt></ruby>き<ruby>彫<rt>ぼ</rt></ruby>りになる</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">凸顯出來、浮出水面</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>調査<rt>ちょうさ</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>、<ruby>新<rt>あたら</rt></ruby>しい<ruby>課題<rt>かだい</rt></ruby>が<ruby>浮<rt>う</rt></ruby>き<ruby>彫<rt>ぼ</rt></ruby>りになりました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">調查的結果，凸顯出了新的課題。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="one-line-summary">
+                <div class="one-line-title">✦ 新聞一句總結 ✦</div>
+                <div class="one-line-text"><ruby>日本<rt>にほん</rt></ruby>の<ruby>人口減少<rt>じんこうげんしょう</rt></ruby>が<ruby>進<rt>すす</rt></ruby>んでおり、<ruby>東京<rt>とうきょう</rt></ruby>への<ruby>一極集中<rt>いっきょくしゅうちゅう</rt></ruby>が<ruby>目立<rt>めだ</rt></ruby>っています。</div>
+                <div class="translation-mask" onclick="this.classList.add('revealed')" style="margin-top: 15px; background: rgba(255,255,255,0.3)">
+                    <div class="mask-msg">👉 點擊顯示總結翻譯</div>
+                    <div class="mask-content" style="text-align:center;">（日本人口減少正在持續，且往東京一極集中的現象非常顯著。）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-blue">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 3：日本人口減少創新高 (3/3) - 隨堂測驗</h2>
+                <span class="page-badge">測驗</span>
+            </div>
+            <div class="quiz-container" id="quiz-3">
+                <div class="question-box">
+                    <div class="question-title">1. 「減少」の読み方は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q3_1" value="A"><span class="option-label">A. げんしょう</span></label>
+                        <label><input type="radio" name="q3_1" value="B"><span class="option-label">B. かんしょう</span></label>
+                        <label><input type="radio" name="q3_1" value="C"><span class="option-label">C. げんじょう</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">2. 「占める」の意味は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q3_2" value="A"><span class="option-label">A. 關閉</span></label>
+                        <label><input type="radio" name="q3_2" value="B"><span class="option-label">B. 佔據/佔有</span></label>
+                        <label><input type="radio" name="q3_2" value="C"><span class="option-label">C. 決定</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">3. 人口が増加した（　）東京都と沖縄県だけです。</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q3_3" value="A"><span class="option-label">A. のは</span></label>
+                        <label><input type="radio" name="q3_3" value="B"><span class="option-label">B. ことを</span></label>
+                        <label><input type="radio" name="q3_3" value="C"><span class="option-label">C. には</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">4. 並べ替え：世帯が / 明らかに / 増えている / なった / ことも</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q3_4" value="A"><span class="option-label">A. 単身世帯が明らかになったことも増えている</span></label>
+                        <label><input type="radio" name="q3_4" value="B"><span class="option-label">B. 単身世帯が増えていることも明らかになった</span></label>
+                    </div>
+                </div>
+                <button class="quiz-check-btn" onclick="checkQuiz(3, ['A', 'B', 'A', 'B'])">✅ 對答案</button>
+                <div class="quiz-feedback" id="feedback-3"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 新聞 4：香蕉價格秘密 (Lemon 黃) ==================== -->
+        <div class="page theme-lemon">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 4：高低價香蕉的秘密 (1/3)</h2>
+                <span class="page-badge">生活知識</span>
+            </div>
+            
+            <div class="summary-paragraph">
+                スーパーのバナナの<ruby>価格<rt>かかく</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いは「<ruby>育<rt>そだ</rt></ruby>った<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>標高<rt>ひょうこう</rt></ruby>」にあります。<ruby>高価<rt>こうか</rt></ruby>なバナナは<ruby>標高<rt>ひょうこう</rt></ruby>の<ruby>高<rt>たか</rt></ruby>い<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>され、<ruby>寒暖差<rt>かんだんさ</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>で<ruby>育<rt>そだ</rt></ruby>つまでに<ruby>長<rt>なが</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>がかかります。その<ruby>分<rt>ぶん</rt></ruby>、でんぷんが<ruby>多<rt>おお</rt></ruby>く<ruby>蓄<rt>たくわ</rt></ruby>えられ、もっちりとした<ruby>甘<rt>あま</rt></ruby>いバナナになります。<ruby>一方<rt>いっぽう</rt></ruby>、<ruby>安<rt>やす</rt></ruby>いバナナは<ruby>低<rt>ひく</rt></ruby>い<ruby>土地<rt>とち</rt></ruby>で<ruby>早<rt>はや</rt></ruby>く<ruby>育<rt>そだ</rt></ruby>つため、さっぱりとした<ruby>味<rt>あじ</rt></ruby>わいが<ruby>特徴<rt>とくちょう</rt></ruby>で、それぞれの<ruby>味<rt>あじ</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なります。
+                
+                <div class="translation-mask" onclick="this.classList.add('revealed')">
+                    <div class="mask-msg">👉 點擊顯示中文翻譯</div>
+                    <div class="mask-content">【中文翻譯】超市香蕉的價差在於「生長地方的海拔」。高價香蕉栽種於高海拔地區，受溫差影響，生長需要較長的時間。因此，能儲存較多澱粉，變成口感軟糯又甜的香蕉。另一方面，便宜的香蕉在低地生長得快，特徵是口味清爽，各自的味道有所不同。</div>
+                </div>
+            </div>
+
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>栽培<rt>さいばい</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">栽培、種植</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>庭<rt>にわ</rt></ruby>でトマトを<ruby>栽培<rt>さいばい</rt></ruby>しています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">我正在院子裡種植番茄。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>蓄<rt>たくわ</rt></ruby>える</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">儲存、蓄積</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>冬<rt>ふゆ</rt></ruby>に<ruby>向<rt>む</rt></ruby>けて、<ruby>食料<rt>しょくりょう</rt></ruby>を<ruby>蓄<rt>たくわ</rt></ruby>えておきます。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">為了準備過冬而儲備糧食。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>異<rt>こと</rt></ruby>なる</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">不同、不一樣</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>人<rt>ひと</rt></ruby>によって、<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>は<ruby>異<rt>こと</rt></ruby>なります。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">每個人的想法都不一樣。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-lemon">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 4：高低價香蕉的秘密 (2/3)</h2>
+                <span class="page-badge">實用片語</span>
+            </div>
+            
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>寒暖差<rt>かんだんさ</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">溫差 (冷熱差異)</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>昼<rt>ひる</rt></ruby>と<ruby>夜<rt>よる</rt></ruby>の<ruby>寒暖差<rt>かんだんさ</rt></ruby>で<ruby>風邪<rt>かぜ</rt></ruby>をひきました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">因為日夜溫差而感冒了。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>食<rt>た</rt></ruby>べ<ruby>応<rt>ごた</rt></ruby>えがある</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">有飽足感、口感扎實</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">このお<ruby>肉<rt>にく</rt></ruby>はとても<ruby>食<rt>た</rt></ruby>べ<ruby>応<rt>ごた</rt></ruby>えがあります。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">這塊肉吃起來非常有飽足感（口感扎實）。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word">さっぱりとした</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">清爽的、不油膩的</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>暑<rt>あつ</rt></ruby>い<ruby>日<rt>ひ</rt></ruby>は、さっぱりとした<ruby>料理<rt>りょうり</rt></ruby>が<ruby>食<rt>た</rt></ruby>べたいです。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">天氣熱的時候，想吃點清爽的料理。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="one-line-summary">
+                <div class="one-line-title">✦ 新聞一句總結 ✦</div>
+                <div class="one-line-text">バナナは<ruby>標高<rt>ひょうこう</rt></ruby>の<ruby>高<rt>たか</rt></ruby>い<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>育<rt>そだ</rt></ruby>つほど、<ruby>甘<rt>あま</rt></ruby>くもっちりとした<ruby>食感<rt>しょっかん</rt></ruby>になります。</div>
+                <div class="translation-mask" onclick="this.classList.add('revealed')" style="margin-top: 15px; background: rgba(255,255,255,0.3)">
+                    <div class="mask-msg">👉 點擊顯示總結翻譯</div>
+                    <div class="mask-content" style="text-align:center;">（香蕉在越高的地方生長，口感就會越甜越軟糯。）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-lemon">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 4：高低價香蕉的秘密 (3/3) - 隨堂測驗</h2>
+                <span class="page-badge">測驗</span>
+            </div>
+            <div class="quiz-container" id="quiz-4">
+                <div class="question-box">
+                    <div class="question-title">1. 「栽培」の読み方は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q4_1" value="A"><span class="option-label">A. さいばい</span></label>
+                        <label><input type="radio" name="q4_1" value="B"><span class="option-label">B. さいはい</span></label>
+                        <label><input type="radio" name="q4_1" value="C"><span class="option-label">C. ざいばい</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">2. 「蓄える」の意味は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q4_2" value="A"><span class="option-label">A. 購買</span></label>
+                        <label><input type="radio" name="q4_2" value="B"><span class="option-label">B. 儲存/蓄積</span></label>
+                        <label><input type="radio" name="q4_2" value="C"><span class="option-label">C. 丟棄</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">3. 標高の低い場所（　）早く育つ。</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q4_3" value="A"><span class="option-label">A. で</span></label>
+                        <label><input type="radio" name="q4_3" value="B"><span class="option-label">B. に</span></label>
+                        <label><input type="radio" name="q4_3" value="C"><span class="option-label">C. を</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">4. 並べ替え：違いは / 標高 / 育った / ある / に</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q4_4" value="A"><span class="option-label">A. その育った違いは標高にある</span></label>
+                        <label><input type="radio" name="q4_4" value="B"><span class="option-label">B. その違いは育った標高にある</span></label>
+                    </div>
+                </div>
+                <button class="quiz-check-btn" onclick="checkQuiz(4, ['A', 'B', 'A', 'B'])">✅ 對答案</button>
+                <div class="quiz-feedback" id="feedback-4"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 新聞 5：超商咖啡轉型 (Lavender 紫) ==================== -->
+        <div class="page theme-lavender">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 5：超商咖啡面臨轉型 (1/3)</h2>
+                <span class="page-badge">經濟消費</span>
+            </div>
+            
+            <div class="summary-paragraph">
+                コーヒー<ruby>豆<rt>まめ</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby><ruby>高騰<rt>こうとう</rt></ruby>や<ruby>円安<rt>えんやす</rt></ruby>などの<ruby>影響<rt>えいきょう</rt></ruby>で、コンビニ<ruby>各社<rt>かくしゃ</rt></ruby>はコーヒーの<ruby>値上<rt>ねあ</rt></ruby>げを<ruby>行<rt>おこな</rt></ruby>いました。コンビニは<ruby>価格<rt>かかく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる<ruby>代<rt>か</rt></ruby>わりに<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させるほうへ<ruby>舵<rt>かじ</rt></ruby>を<ruby>切<rt>き</rt></ruby>りましたが、コストが<ruby>膨<rt>ふく</rt></ruby>らんだ<ruby>結果<rt>けっか</rt></ruby>、「<ruby>安<rt>やす</rt></ruby>くて<ruby>手軽<rt>てがる</rt></ruby>」なコーヒーを<ruby>求<rt>もと</rt></ruby>めていた<ruby>消費者<rt>しょうひしゃ</rt></ruby>が<ruby>離<rt>はな</rt></ruby>れつつあります。<ruby>物価<rt>ぶっか</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がる<ruby>中<rt>なか</rt></ruby>で、コンビニコーヒーの<ruby>役割<rt>やくわり</rt></ruby>が<ruby>変<rt>か</rt></ruby>わりつつあります。
+                
+                <div class="translation-mask" onclick="this.classList.add('revealed')">
+                    <div class="mask-msg">👉 點擊顯示中文翻譯</div>
+                    <div class="mask-content">【中文翻譯】受到咖啡豆價格飆升與日圓貶值等影響，各家超商都調漲了咖啡價格。超商雖然藉由提升品質來因應漲價（改變方針），但成本膨脹的結果，讓原本追求「便宜方便」的消費者逐漸流失。在物價上漲的環境下，超商咖啡的角色正在發生轉變。</div>
+                </div>
+            </div>
+
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>高騰<rt>こうとう</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">飆漲、高漲</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>野菜<rt>やさい</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>が<ruby>高騰<rt>こうとう</rt></ruby>しています。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">蔬菜價格正在飆漲。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>膨<rt>ふく</rt></ruby>らむ</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">膨脹、增加</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>旅行<rt>りょこう</rt></ruby>の<ruby>予算<rt>よさん</rt></ruby>が<ruby>膨<rt>ふく</rt></ruby>らんでしまう。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">旅行的預算不斷增加。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>品質<rt>ひんしつ</rt></ruby></div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">品質</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence">この<ruby>工場<rt>こうじょう</rt></ruby>は<ruby>製品<rt>せいひん</rt></ruby>の<ruby>品質<rt>ひんしつ</rt></ruby>がいいです。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">這間工廠的產品品質很好。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-lavender">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 5：超商咖啡面臨轉型 (2/3)</h2>
+                <span class="page-badge">實用片語</span>
+            </div>
+            
+            <div class="vocab-list">
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>離<rt>はな</rt></ruby>れつつある</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">逐漸遠離、流失中</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>若者<rt>わかもの</rt></ruby>のテレビ<ruby>離<rt>はな</rt></ruby>れが<ruby>進<rt>すす</rt></ruby>みつつあります。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">年輕人逐漸遠離電視的現象正在發生。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>舵<rt>かじ</rt></ruby>を<ruby>切<rt>き</rt></ruby>る</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">轉向、改變方針</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>会社<rt>かいしゃ</rt></ruby>は<ruby>新<rt>あたら</rt></ruby>しい<ruby>事業<rt>じぎょう</rt></ruby>へ<ruby>舵<rt>かじ</rt></ruby>を<ruby>切<rt>き</rt></ruby>りました。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">公司大幅轉向了新的事業發展。</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vocab-item">
+                    <div class="vocab-word-box">
+                        <div class="vocab-word"><ruby>足<rt>あし</rt></ruby>が<ruby>遠<rt>とお</rt></ruby>のく</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看意思</div><div class="mask-content" style="font-weight:bold;">不去(某地)、漸漸疏遠</div>
+                        </div>
+                    </div>
+                    <div class="vocab-sentence-box">
+                        <div class="vocab-sentence"><ruby>味<rt>あじ</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちたので、レストランから<ruby>足<rt>あし</rt></ruby>が<ruby>遠<rt>とお</rt></ruby>のいた。</div>
+                        <div class="translation-mask" onclick="this.classList.add('revealed')">
+                            <div class="mask-msg">看翻譯</div><div class="mask-content">因為味道變差了，所以我漸漸不去那家餐廳了。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="one-line-summary">
+                <div class="one-line-title">✦ 新聞一句總結 ✦</div>
+                <div class="one-line-text"><ruby>値上<rt>ねあ</rt></ruby>げの<ruby>影響<rt>えいきょう</rt></ruby>で、<ruby>手軽<rt>てがる</rt></ruby>さを<ruby>求<rt>もと</rt></ruby>めていた<ruby>消費者<rt>しょうひしゃ</rt></ruby>の「コンビニコーヒー<ruby>離<rt>はな</rt></ruby>れ」が<ruby>進<rt>すす</rt></ruby>んでいます。</div>
+                <div class="translation-mask" onclick="this.classList.add('revealed')" style="margin-top: 15px; background: rgba(255,255,255,0.3)">
+                    <div class="mask-msg">👉 點擊顯示總結翻譯</div>
+                    <div class="mask-content" style="text-align:center;">（由於漲價的影響，原本追求方便的消費者漸漸遠離了超商咖啡。）</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page theme-lavender">
+            <div class="title-wrapper">
+                <h2 class="page-title">新聞 5：超商咖啡面臨轉型 (3/3) - 隨堂測驗</h2>
+                <span class="page-badge">測驗</span>
+            </div>
+            <div class="quiz-container" id="quiz-5">
+                <div class="question-box">
+                    <div class="question-title">1. 「高騰」の読み方は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q5_1" value="A"><span class="option-label">A. こうとう</span></label>
+                        <label><input type="radio" name="q5_1" value="B"><span class="option-label">B. こうてん</span></label>
+                        <label><input type="radio" name="q5_1" value="C"><span class="option-label">C. たかのぼり</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">2. 「膨らむ」の意味は？</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q5_2" value="A"><span class="option-label">A. 減少</span></label>
+                        <label><input type="radio" name="q5_2" value="B"><span class="option-label">B. 膨脹/增加</span></label>
+                        <label><input type="radio" name="q5_2" value="C"><span class="option-label">C. 破裂</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">3. 品質を向上させる（　）に舵を切る。</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q5_3" value="A"><span class="option-label">A. ほう</span></label>
+                        <label><input type="radio" name="q5_3" value="B"><span class="option-label">B. ため</span></label>
+                        <label><input type="radio" name="q5_3" value="C"><span class="option-label">C. わけ</span></label>
+                    </div>
+                </div>
+                <div class="question-box">
+                    <div class="question-title">4. 並べ替え：コーヒーの / 変わり / 役割が / つつ / ある</div>
+                    <div class="options-group">
+                        <label><input type="radio" name="q5_4" value="A"><span class="option-label">A. コンビニコーヒーの変わり役割がつつある</span></label>
+                        <label><input type="radio" name="q5_4" value="B"><span class="option-label">B. コンビニコーヒーの役割が変わりつつある</span></label>
+                    </div>
+                </div>
+                <button class="quiz-check-btn" onclick="checkQuiz(5, ['A', 'B', 'A', 'B'])">✅ 對答案</button>
+                <div class="quiz-feedback" id="feedback-5"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn" disabled>◀ 上一頁</button>
+        <div class="page-indicator" id="pageIndicator">首頁</div>
+        <button class="btn" id="nextBtn">下一頁 ▶</button>
+    </div>
+</div>
+
+<script>
+    // 動態產生背景 Emoji
+    const emojis = ['🌸', '📱', '☀️', '🍃', '🍌', '☕', '✨', '☁️'];
+    const emojiContainer = document.getElementById('emoji-container');
+    for (let i = 0; i < 20; i++) {
+        const span = document.createElement('span');
+        span.className = 'emoji-bg';
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.animationDuration = (Math.random() * 15 + 15) + 's';
+        span.style.animationDelay = (Math.random() * -30) + 's';
+        emojiContainer.appendChild(span);
+    }
+
+    // 翻頁邏輯
+    let currentPage = 0;
+    const pages = document.querySelectorAll('.page');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicator = document.getElementById('pageIndicator');
+
+    function updateView() {
+        pages.forEach((page, index) => {
+            if (index === currentPage) {
+                page.classList.add('active');
+            } else {
+                page.classList.remove('active');
+            }
+        });
+        
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === pages.length - 1;
+        
+        if (currentPage === 0) {
+            indicator.textContent = "首頁";
+        } else {
+            let newsNum = Math.ceil(currentPage / 3);
+            let pageNum = ((currentPage - 1) % 3) + 1;
+            let subType = ["摘要與單字", "片語與總結", "隨堂測驗"][pageNum - 1];
+            indicator.textContent = `新聞 ${newsNum} - 第 ${pageNum}/3 頁 (${subType})`;
+        }
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 0) { currentPage--; updateView(); }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentPage < pages.length - 1) { currentPage++; updateView(); }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' && currentPage > 0) { currentPage--; updateView(); }
+        else if (e.key === 'ArrowRight' && currentPage < pages.length - 1) { currentPage++; updateView(); }
+    });
+
+    // 隨堂測驗對答案邏輯
+    function checkQuiz(quizNum, answers) {
+        let score = 0;
+        const feedback = document.getElementById(`feedback-${quizNum}`);
+        
+        for (let i = 0; i < answers.length; i++) {
+            const qNum = i + 1;
+            const options = document.getElementsByName(`q${quizNum}_${qNum}`);
+            let answered = false;
+            
+            options.forEach(opt => {
+                const label = opt.nextElementSibling;
+                // 重置樣式
+                label.classList.remove('correct-ans', 'wrong-ans');
+                
+                if (opt.checked) {
+                    answered = true;
+                    if (opt.value === answers[i]) {
+                        score++;
+                        label.classList.add('correct-ans');
+                    } else {
+                        label.classList.add('wrong-ans');
+                    }
+                }
+                // 顯示正確答案
+                if (opt.value === answers[i] && answered) {
+                    label.classList.add('correct-ans');
+                }
+            });
+            
+            if (!answered) {
+                feedback.innerHTML = `<span style="color: #7f2b1d;">⚠️ 請回答所有問題喔！</span>`;
+                return;
+            }
+        }
+        
+        if (score === answers.length) {
+            feedback.innerHTML = `<span style="color: #1b4332;">🎉 太棒了！全對！ (${score}/${answers.length})</span>`;
+        } else {
+            feedback.innerHTML = `<span style="color: #7f2b1d;">💪 再接再厲！答對了 ${score}/${answers.length} 題。綠色為正確答案。</span>`;
+        }
+    }
+
+    updateView();
+</script>
+
+</body>
+</html>
